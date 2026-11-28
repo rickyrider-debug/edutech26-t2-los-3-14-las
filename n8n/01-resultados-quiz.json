@@ -1,4 +1,5 @@
 {
+  "id": "VTTibrFwcporwsAB",
   "name": "CELLBOUND - 01 Resultados del quiz y alerta al docente",
   "nodes": [
     {
@@ -45,7 +46,7 @@
       "typeVersion": 1.1,
       "position": [
         480,
-        -120
+        -112
       ]
     },
     {
@@ -54,7 +55,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "strict",
+            "version": 1
           },
           "conditions": [
             {
@@ -78,7 +80,7 @@
       "typeVersion": 2,
       "position": [
         480,
-        120
+        128
       ]
     },
     {
@@ -91,7 +93,7 @@
       "typeVersion": 2,
       "position": [
         960,
-        100
+        96
       ]
     },
     {
@@ -113,13 +115,13 @@
       "typeVersion": 4.2,
       "position": [
         720,
-        100
+        96
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.ALERTA_REMITENTE_EMAIL }}",
+        "fromEmail": "=CELLBOUND Alerta <{{ $env.ALERTA_REMITENTE_EMAIL }}>",
         "toEmail": "={{ $env.ALERTA_DOCENTE_EMAIL }}",
         "subject": "={{ $json.asunto }}",
         "emailFormat": "text",
@@ -134,10 +136,10 @@
       "typeVersion": 2.1,
       "position": [
         1200,
-        100
+        96
       ],
-      "onError": "continueRegularOutput",
-      "webhookId": "cellbound-email"
+      "webhookId": "cellbound-email",
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -204,8 +206,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "active": false,
-  "id": "VTTibrFwcporwsAB"
+  "active": false
 }
