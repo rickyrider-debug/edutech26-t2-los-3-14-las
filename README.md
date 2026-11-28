@@ -15,16 +15,25 @@ Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pant
 - **Usuario principal:** docente de Ciencias Naturales de 8.º a 10.º de EGB, que necesita saber a tiempo quién necesita refuerzo y en qué tema.
 - **Usuario secundario:** el estudiante, que practica jugando y recibe una dificultad ajustada a su nivel.
 
-## 3. Evidencia de campo (entrevista)
+## 3. Evidencia de campo
 
-> **[PENDIENTE: completar después de la entrevista]**
-> - Persona entrevistada: docente de Ciencias (código `DOC-01`, sin nombre)
-> - Fecha y hora:
-> - Preguntas:
->   1. ¿Cómo sabe hoy qué estudiante no entendió un tema antes del examen?
->   2. ¿Cuánto tiempo le toma detectarlo, y qué hace cuando lo detecta?
->   3. Si recibiera una alerta automática por estudiante y tema, ¿la usaría? ¿Por qué medio (correo, WhatsApp, Telegram)?
-> - Hallazgos clave:
+### Entrevista
+- **Persona entrevistada:** docente de Ciencias Naturales de [8.º/9.º/10.º] EGB (código `DOC-01`, sin nombre por privacidad)
+- **Fecha y medio:** 27 de noviembre de 2026, [WhatsApp / llamada / presencial]
+
+| Pregunta | Respuesta (resumen) |
+|---|---|
+| ¿Cómo sabe hoy qué estudiante no entendió un tema antes del examen? | [respuesta] |
+| ¿Cuánto tarda en detectarlo y qué hace cuando lo detecta? | [respuesta] |
+| Si recibiera una alerta automática por estudiante y tema, ¿la usaría? ¿Por qué medio? | [respuesta] |
+
+**Hallazgos**
+- [hallazgo 1]
+- [hallazgo 2]
+- **Decisión de diseño:** la alerta se envía por [medio que eligió el docente] porque [razón].
+
+### Dato de contexto
+- PISA 2022 (OCDE): cerca de 3 de cada 10 estudiantes se distraen con dispositivos digitales en la mayoría o en todas sus clases de matemáticas.
 
 ## 4. Solución
 
@@ -94,13 +103,15 @@ La URL del webhook se configura en `CONFIG.webhook` de `src/cellbound-quiz.js` (
 
 ## 9. Equipo
 
-| Rol | Integrante |
-|---|---|
-| Producto | [PENDIENTE] |
-| Construcción | [PENDIENTE] |
-| Automatización | [PENDIENTE] |
-| Datos e IA | [PENDIENTE] |
-| Pitch | [PENDIENTE] |
+| Rol | Integrante | Usuario de GitHub |
+|---|---|---|
+| Producto | [nombre] | @[usuario] |
+| Construcción | [nombre] | @[usuario] |
+| Automatización | [nombre] | @[usuario] |
+| Datos e IA | [nombre] | @[usuario] |
+| Pitch | [nombre] | @[usuario] |
+
+Una persona puede tener más de un rol, pero cada rol necesita un dueño.
 
 ## 10. Trabajo previo y uso de IA
 
