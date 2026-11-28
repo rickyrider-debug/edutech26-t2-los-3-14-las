@@ -3,6 +3,7 @@
 (function (CB) {
   const U = CB.U, W = CB.W, H = CB.H;
   const INK = '#1a1008';
+  const DECOR = { dot: 1, spark: 1, puff: 1, star: 1 }; // partículas que se pueden reducir en gama media
 
   const FX = CB.FX = {
     parts: [], texts: [], shakeT: 0, shakeMag: 0, hitstop: 0, flashT: 0, flashCol: '#fff',
@@ -37,6 +38,12 @@
       return { x: U.rand(-1, 1) * this.shakeMag, y: U.rand(-1, 1) * this.shakeMag };
     },
     add(p) {
+      // GAMA MEDIA: la mitad de las partículas decorativas (puntos, chispas, humo, estrellas) y como mucho 160 a la vez;
+      // las que avisan de algo (destellos, anillos, onomatopeyas, células rescatadas…) salen siempre
+      if (CB.Engine && CB.Engine.media && CB.Engine.media()) {
+        if (DECOR[p.type] && (this.skipN = (this.skipN || 0) + 1) % 2 === 0) return p;
+        if (this.parts.length > 160) this.parts.shift();
+      }
       if (this.parts.length > 600) this.parts.shift();
       p.life = p.life || 0.5; p.max = p.life; p.grav = p.grav || 0; p.size = p.size || 4; p.rot = p.rot || 0; p.vr = p.vr || 0;
       this.parts.push(p); return p;

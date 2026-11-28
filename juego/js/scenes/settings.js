@@ -26,7 +26,7 @@
         { label: 'Filtro de película antigua', val: yn(o.filter), adj: () => { o.filter = !o.filter; CB.applyFilter(); } },
         { label: 'Temblor de cámara', val: yn(o.shake), adj: () => { o.shake = !o.shake; } },
         (() => { const cls = CB.Accounts && CB.Accounts.isStudent() && CB.Accounts.current().cls; return { label: '📚 Preguntas de repaso (tras cada enfermedad)', val: cls ? 'Sí (las pide tu clase)' : yn(o.quiz !== false), adj: () => { if (cls) { this.flash('Tu profesor las pide: cuentan para tu nota.'); return; } o.quiz = o.quiz === false; } }; })(),
-        { label: 'Calidad gráfica', val: { auto: 'Automática', alta: 'Alta', baja: 'Baja (rendimiento)' }[o.quality], adj: (d) => { const q = ['auto', 'alta', 'baja']; o.quality = q[(q.indexOf(o.quality) + (d || 1) + 3) % 3]; CB.Engine.resize(); } },
+        { label: 'Calidad gráfica', val: { auto: 'Automática', alta: 'Alta', media: 'Gama media (30 FPS)', baja: 'Baja (rendimiento)' }[o.quality] || 'Automática', adj: (d) => { const q = ['auto', 'alta', 'media', 'baja']; o.quality = q[(Math.max(0, q.indexOf(o.quality)) + (d || 1) + q.length) % q.length]; o.qualityChosen = true; CB.Engine.lowPerf = false; CB.Engine.resize(); } },
         { label: 'Controles táctiles', val: { auto: 'Automático', on: 'Siempre', off: 'Nunca' }[o.touch], adj: (d) => { const q = ['auto', 'on', 'off']; o.touch = q[(q.indexOf(o.touch) + (d || 1) + 3) % 3]; } },
         { label: 'Joystick táctil', val: (o.joy || 'free') === 'free' ? 'Libre (sigue tu dedo)' : 'Fijo', adj: () => { o.joy = (o.joy || 'free') === 'free' ? 'fixed' : 'free'; CB.Touch.applyLayout(); } },
         { label: '▶ CONFIGURACIÓN DE CONTROLES', act: () => CB.Engine.go(() => new ControlsScene(() => new SettingsScene(this.back))) },

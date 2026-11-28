@@ -140,7 +140,8 @@
       ctx.strokeStyle = INK; ctx.lineWidth = lw || 3; ctx.stroke();
     },
     // Sombreado de volumen: brillo arriba a la izquierda y sombra abajo a la derecha (usa el trazado actual)
-    hiQ() { return !(CB.Save && CB.Save.data && CB.Save.data.opts.quality === 'baja') && !(CB.Engine && CB.Engine.lowPerf); },
+    // detalles caros (tinta, sombras, brillos, halo, neblina, luces de escenario): no en calidad Baja ni en Gama media
+    hiQ() { const q = CB.Save && CB.Save.data && CB.Save.data.opts.quality; return q !== 'baja' && q !== 'media' && !(CB.Engine && CB.Engine.lowPerf); },
     volume(ctx, x, y, r, strength) {
       if (!A.hiQ() || r < 5) return;
       const k = strength == null ? 1 : strength;

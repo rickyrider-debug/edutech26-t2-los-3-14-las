@@ -1,6 +1,6 @@
 // Arranque de CELLBOUND: THE MICROSCOPIC BATTLE
 (function (CB) {
-  CB.VERSION = '2.12.2';
+  CB.VERSION = '2.12.3';
   CB.applyFilter = () => { const c = document.getElementById('game'); if (c) c.classList.toggle('vintage', !!CB.Save.data.opts.filter); };
 
   function checkOrientation() {
@@ -12,8 +12,24 @@
   // Pausa automática al girar a vertical, cambiar de app/pestaña o de ventana (Alt+Tab): solo si estás jugando
   CB.autoPause = () => { const s = CB.Engine && CB.Engine.scene; if (s && s.touch && (s.state === 'play' || s.state === 'intro') && !s.paused && !CB.Engine.trans) { s.paused = true; if (s.pauseSel != null) s.pauseSel = 0; } };
 
+  // GAMA MEDIA: en Android (la app o el navegador del celular, también pizarras MAXHUB/OneScreen) el juego empieza en
+  // «Gama media (30 FPS)» si el jugador nunca eligió otra calidad. Los equipos con 8 GB de RAM o más se quedan en Automática.
+  CB.isMidAndroid = () => {
+    const ua = navigator.userAgent || '', android = !!window.AndroidApp || /Android/i.test(ua);
+    if (!android) return false;
+    const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 0;
+    return !(mem >= 8 && cores >= 8);
+  };
+  function pickQuality() {
+    const o = CB.Save.data && CB.Save.data.opts; if (!o || o.qualityChosen || o.qualityAuto) return;
+    o.qualityAuto = true; // se decide una sola vez
+    if (CB.isMidAndroid() && (o.quality || 'auto') === 'auto') o.quality = 'media';
+    CB.Save.save(true);
+  }
+
   function boot() {
     CB.Save.load();
+    pickQuality();
     CB.Accounts.load(); // sesión del estudiante (el profesor pone su PIN cada vez)
     CB.Input.init();
     CB.FX.init();

@@ -1,6 +1,6 @@
 // Service worker para instalar CELLBOUND como aplicación y jugar sin conexión.
 // Se activa cuando el juego se sirve desde un sitio propio (https o localhost).
-const CACHE = 'cellbound-v2.13.0-n8n';
+const CACHE = 'cellbound-v2.12.3-n8n-gm';
 const FILES = [
   './', './index.html', './css/style.css', './css/fonts.css',
   './fonts/lilita-one-latin-400-normal.woff2', './fonts/lilita-one-latin-ext-400-normal.woff2', './fonts/rye-latin-400-normal.woff2', './fonts/rye-latin-ext-400-normal.woff2', './manifest.webmanifest', './icon.svg',

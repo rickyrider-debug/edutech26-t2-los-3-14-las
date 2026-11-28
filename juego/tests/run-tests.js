@@ -25,10 +25,14 @@ const ok = (name, cond, info) => { results.push({ name, pass: !!cond, info }); c
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|net::|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.setRequestInterception(true);
-  page.on('request', (r) => (/fonts\.(googleapis|gstatic)/.test(r.url()) ? r.abort() : r.continue()));
+  // n8n (examen de la isla): en las pruebas no hay servidor; la petición se corta y el juego sigue en dificultad normal
+  page.on('request', (r) => (/fonts\.(googleapis|gstatic)|:5678\//.test(r.url()) ? r.abort() : r.continue()));
+  // el examen pide el código EST-### con una ventana del navegador: en las pruebas se responde solo
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('EST-001') : d.dismiss()).catch(() => {}));
   await page.setViewport({ width: 1280, height: 720 });
   await page.goto('http://localhost:8765/index.html');
   await page.waitForFunction(() => window.CB && CB.Engine.scene, { timeout: 8000 });
+  await page.evaluate(() => { CB.Engine.freezeQuality = true; }); // el navegador de pruebas dibuja sin tarjeta gráfica: que no baje la calidad solo
   await new Promise((r) => setTimeout(r, 600));
   const ev = (fn, ...a) => page.evaluate(fn, ...a);
   const shot = async (n) => { await new Promise((r) => setTimeout(r, 250)); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); };
@@ -1403,6 +1407,73 @@ const ok = (name, cond, info) => { results.push({ name, pass: !!cond, info }); c
   ok('Calidad Baja = 1× y Alta = resolución de la pantalla (hasta 3× en pantallas grandes)', rn.low && rn.high);
   ok('Tinta de los jefes: trabaja solo en el recorte de la figura sin cortarla nunca', rn.clipped === 0 && rn.measured > 10 && rn.saved > 20, 'ahorro ' + rn.saved + ' % de píxeles, recortes ' + rn.clipped);
   ok('Tinta: el sombreado suave se reutiliza entre fotogramas', rn.reused > 100);
+
+  console.log('\n== Android de gama media (2.12.3) ==');
+  const gm = await ev(() => {
+    const E = CB.Engine, o = CB.Save.data.opts, r = {}, q0 = o.quality, t0 = CB.time, raf = window.requestAnimationFrame;
+    o.quality = 'media'; E.resMedia = null; E.lowPerf = false; E.resize();
+    r.res = E.res >= 1 && E.res <= 1.25 + 1e-9; r.noFx = !CB.Art.hiQ() && !CB.Ink.enabled();
+    // 30 FPS: 2 s de refrescos a 60 Hz → ~60 dibujos, pero el juego avanza 2 s en pasos de 1/60
+    window.requestAnimationFrame = () => 0;
+    const L = T.level('i1l1'); for (let i = 0; i < 60; i++) L.update(1 / 60);
+    let now = 100000; E.last = now; E.acc = 0; const f0 = E.frames || 0, c0 = CB.time;
+    for (let i = 0; i < 120; i++) { now += 1000 / 60; E.frame(now); }
+    r.frames = (E.frames || 0) - f0; r.gameTime = +(CB.time - c0).toFixed(3);
+    r.fps30 = r.frames >= 58 && r.frames <= 62 && Math.abs(r.gameTime - 2) < 0.04;
+    // misma física que a 60 FPS: correr 2 s a la derecha deja al jugador en el mismo sitio
+    const run = (q) => { o.quality = q; E.resize(); const L2 = T.level('i1l1'); for (let i = 0; i < 90; i++) L2.update(1 / 60); L2.player.inv = 99; T.press('right', true); let t = 200000; E.last = t; E.acc = 0; for (let i = 0; i < 120; i++) { t += 1000 / 60; E.frame(t); } T.press('right', false); return L2.player.x; };
+    const x60 = run('auto'), x30 = run('media'); r.x60 = Math.round(x60); r.x30 = Math.round(x30); r.samePhys = Math.abs(x60 - x30) < 1;
+    window.requestAnimationFrame = raf; E.last = performance.now(); E.acc = 0;
+    // si aun así va lento, baja la resolución hasta 1× (nunca más) y la recupera cuando sobra
+    o.quality = 'media'; E.resMedia = null; E.resize(); const m0 = E.res; CB.time = Math.max(CB.time, 10); E.aCool = 0; E.slowT = E.fastT = 0; E.mDt = 1 / 30; E.mWork = 8;
+    for (let i = 0; i < 30 * 10; i++) { CB.time += 1 / 20; E.adapt(1 / 20, 40); }
+    r.down = E.res <= m0 && E.res >= 1 && (m0 <= 1 || E.res < m0);
+    for (let i = 0; i < 30 * 40; i++) { CB.time += 1 / 30; E.adapt(1 / 30, 6); }
+    r.up = Math.abs(E.res - m0) < 1e-6;
+    // menos partículas: de 40 puntos salen 20; los destellos de explosión salen siempre
+    CB.FX.clear(); CB.FX.burst(100, 100, 40, '#fff'); r.burst = CB.FX.parts.length;
+    CB.FX.clear(); CB.FX.explosion(100, 100, 40); r.boomKept = CB.FX.parts.some((p) => p.type === 'ring') && CB.FX.parts.some((p) => p.type === 'flashball');
+    o.quality = 'auto'; E.resize(); CB.FX.clear(); CB.FX.burst(100, 100, 40, '#fff'); r.burstAuto = CB.FX.parts.length; CB.FX.clear();
+    // arreglo: con Automática y menos de 30 fps ahora sí baja la calidad (antes el tiempo llegaba recortado y nunca bajaba)
+    E.resScale = 1; E.lowPerf = false; E.aCool = 0; E.upWait = 0; E.slowT = E.fastT = 0; E.aDt = 1 / 60; E.aWork = 4; E.resize(); const a0 = E.res;
+    for (let i = 0; i < 20 * 8; i++) { CB.time += 1 / 20; E.adapt(1 / 20, 4); }
+    r.autoFix = E.res < a0 || E.lowPerf || a0 <= 1;
+    E.resScale = null; E.lowPerf = false; o.quality = q0; E.resize(); CB.time = t0;
+    // Configuración: la opción aparece y se puede elegir
+    const S = new CB.SettingsScene(() => new CB.TitleScene(true)); CB.Engine.setScene(S); const it = S.items().find((x) => x.label === 'Calidad gráfica');
+    const seen = new Set(); for (let i = 0; i < 4; i++) { it.adj(1); seen.add(S.items().find((x) => x.label === 'Calidad gráfica').val); }
+    r.settings = seen.has('Gama media (30 FPS)') && o.qualityChosen === true; o.quality = q0; E.resize();
+    return r;
+  });
+  ok('Gama media: resolución interna como mucho 1,25× y sin sombras, brillos ni tinta', gm.res && gm.noFx, JSON.stringify(gm));
+  ok('Gama media: 30 FPS (60 dibujos en 2 s) y el juego avanza a su velocidad normal', gm.fps30);
+  ok('Gama media: la física es la misma que a 60 FPS (pasos de 1/60 s)', gm.samePhys);
+  ok('Gama media: si va lento baja hasta 1× y luego lo recupera', gm.down && gm.up);
+  ok('Gama media: la mitad de las partículas decorativas (los destellos importantes se mantienen)', gm.burst === 20 && gm.burstAuto === 40 && gm.boomKept);
+  ok('Calidad Automática: ahora sí baja si el equipo va a menos de 30 fps', gm.autoFix);
+  ok('Configuración ofrece «Gama media (30 FPS)» y recuerda la elección', gm.settings);
+  // Android: la primera vez empieza solo en Gama media; un Android potente (8 GB) o una PC no
+  const boot = async (ua, mem, cores, preset) => {
+    const ctxB = browser.createBrowserContext ? await browser.createBrowserContext() : await browser.createIncognitoBrowserContext(); const p2 = await ctxB.newPage();
+    await p2.setRequestInterception(true); p2.on('request', (rq) => (/fonts\.(googleapis|gstatic)/.test(rq.url()) ? rq.abort() : rq.continue()));
+    if (ua) await p2.setUserAgent(ua);
+    await p2.evaluateOnNewDocument((mem, cores, preset) => { try { Object.defineProperty(navigator, 'deviceMemory', { get: () => mem }); Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => cores }); } catch (e) {} if (preset) localStorage.setItem('cellbound_meta', JSON.stringify({ last: null, opts: preset })); }, mem, cores, preset || null);
+    await p2.goto('http://localhost:8765/index.html'); await p2.waitForFunction(() => window.CB && CB.Engine.scene, { timeout: 8000 });
+    const q = await p2.evaluate(() => ({ q: CB.Save.data.opts.quality, res: CB.Engine.res })); await ctxB.close(); return q;
+  };
+  const AUA = 'Mozilla/5.0 (Linux; Android 12; SM-A325M) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0 Mobile Safari/537.36';
+  const bMid = await boot(AUA, 4, 8), bTop = await boot(AUA, 8, 8), bPC = await boot(null, 8, 8);
+  const metaKey = await ev(() => Object.keys(localStorage).find((k) => /meta/.test(k)) || '');
+  const bChosen = metaKey === 'cellbound_meta' ? await boot(AUA, 4, 8, { quality: 'alta', qualityChosen: true }) : { q: 'alta' };
+  ok('Android de gama media empieza solo en «Gama media»; uno potente o una PC no; y se respeta lo que eligió el jugador', bMid.q === 'media' && bMid.res <= 1.25 && bTop.q === 'auto' && bPC.q === 'auto' && bChosen.q === 'alta', JSON.stringify({ bMid, bTop, bPC, bChosen, metaKey }));
+  await page.setViewport({ width: 915, height: 412, hasTouch: true }); // (la herramienta recarga la página al activar el táctil)
+  await page.waitForFunction(() => window.CB && CB.Engine.scene, { timeout: 8000 }); await new Promise((r) => setTimeout(r, 500));
+  await ev(() => { CB.Engine.freezeQuality = true; CB.Dialog.close(); if (!CB.Accounts.current()) CB.Accounts.login('alumno@prueba.edu', 'student'); if (!CB.Save.slot) CB.Save.useSlot(1); CB.Save.data.opts.quality = 'media'; CB.Save.data.opts.touch = 'on'; CB.Engine.resize(); CB.Engine.trans = null; const L = CB.LevelScene.create({ id: 'i2l4', mode: 'normal' }); CB.Engine.setScene(L); for (let i = 0; i < 150; i++) L.update(1 / 60); });
+  await new Promise((r) => setTimeout(r, 400));
+  ok('Gama media en un teléfono horizontal: el nivel se dibuja a 1,25× como mucho', await ev(() => CB.Engine.scene instanceof CB.LevelScene && CB.Engine.res <= 1.25));
+  await shot('64-gama-media-telefono');
+  await ev(() => { CB.Save.data.opts.quality = 'auto'; CB.Save.data.opts.touch = 'auto'; CB.Engine.resize(); });
+  await page.setViewport({ width: 1280, height: 720 }); await page.waitForFunction(() => window.CB && CB.Engine.scene, { timeout: 8000 }); await ev(() => { CB.Engine.freezeQuality = true; });
 
   console.log('\n== Resoluciones ==');
   for (const [w, h, name] of [[1920, 1080, 'PC 1080p'], [2560, 1440, 'PC 1440p'], [1366, 768, 'Portátil'], [1024, 768, 'iPad horizontal'], [1180, 820, 'iPad Air'], [800, 1280, 'Tableta Android vertical'], [915, 412, 'Teléfono Android horizontal'], [412, 915, 'Teléfono vertical']]) {

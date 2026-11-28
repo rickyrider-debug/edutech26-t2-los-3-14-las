@@ -4,6 +4,7 @@ window.CB = window.CB || {};
 (function (CB) {
   const W = 960, H = 540;
   CB.W = W; CB.H = H;
+  const MEDIA_RES = 1.25; // gama media: resolución interna máxima (1,25 × 960×540 = 1200×675)
 
   const U = CB.U = {
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
@@ -71,25 +72,32 @@ window.CB = window.CB || {};
       c.style.height = Math.floor(H * s) + 'px';
       // Resolución interna: la de la pantalla (hasta 3× en pantallas grandes, 4K o pizarras) multiplicada por la escala
       // ADAPTABLE (resScale), que baja si el equipo va lento y vuelve a subir cuando va sobrado.
+      // GAMA MEDIA (Android): como mucho 1,25× (resMedia), y baja hasta 1× si aun así va lento.
       const dpr = window.devicePixelRatio || 1;
-      const q = CB.Save && CB.Save.data ? CB.Save.data.opts.quality : 'auto';
+      const q = this.quality();
       const ideal = Math.min(3, s * dpr);
       if (this.resScale == null) this.resScale = Math.min(1, 2 / Math.max(1, ideal)); // empieza como máximo en 2× y sube si va sobrado
+      if (this.resMedia == null) this.resMedia = MEDIA_RES;
       const k = q === 'auto' ? this.resScale : 1;
-      this.res = q === 'baja' ? 1 : U.clamp(ideal * k, 1, 3);
+      this.res = q === 'baja' ? 1 : q === 'media' ? U.clamp(Math.min(ideal, this.resMedia), 1, MEDIA_RES) : U.clamp(ideal * k, 1, 3);
       this.resIdeal = ideal;
-      c.width = Math.round(W * this.res);
-      c.height = Math.round(H * this.res);
+      const cw = Math.round(W * this.res), ch = Math.round(H * this.res);
+      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     },
+    quality() { return CB.Save && CB.Save.data ? CB.Save.data.opts.quality : 'auto'; },
+    media() { return this.quality() === 'media'; },
     // CALIDAD ADAPTABLE (opción «Automática»): mide el tiempo entre fotogramas y el de cálculo+dibujo.
     // Lento ~1,2 s → baja la resolución un 15 % (hasta la mitad); si aun así va lento, apaga la tinta y los detalles
     // (lowPerf). Sobrado ~4 s → lo recupera, primero los detalles y luego la resolución. Si una subida vuelve a ir
     // lenta enseguida, espera más antes de intentarlo otra vez (no oscila).
+    // Arreglo (gama media): antes el tiempo llegaba recortado a 1/30 s y los equipos de menos de 30 fps NUNCA bajaban
+    // la calidad; ahora se mide el tiempo real (los saltos de más de 0,25 s, como cambiar de app, no cuentan).
     adapt(dt, work) {
-      const q = CB.Save && CB.Save.data ? CB.Save.data.opts.quality : 'auto';
+      const q = this.quality();
+      if (q === 'media') return this.adaptMedia(dt, work);
       if (q !== 'auto') { if (this.lowPerf) { this.lowPerf = false; this.resize(); } return; }
+      if (CB.time < 3 || this.trans || dt > 0.25) { this.slowT = this.fastT = 0; return; } // cargas y tirones sueltos no cuentan
       this.aDt = (this.aDt || 1 / 60) * 0.94 + dt * 0.06; this.aWork = (this.aWork || 4) * 0.94 + work * 0.06;
-      if (CB.time < 3 || this.trans || dt >= 1 / 30) { this.slowT = this.fastT = 0; return; } // cargas y tirones sueltos no cuentan
       if ((this.aCool = Math.max(0, (this.aCool || 0) - dt)) > 0) return;
       const slow = this.aDt > 1 / 48 || this.aWork > 16, fast = this.aDt < 1 / 56 && this.aWork < 7;
       this.slowT = slow ? (this.slowT || 0) + dt : 0; this.fastT = fast ? (this.fastT || 0) + dt : 0;
@@ -104,6 +112,18 @@ window.CB = window.CB || {};
         if (this.lowPerf) { this.lowPerf = false; this.resize(); }
         else if (this.res < this.resIdeal - 0.01) { this.resScale = Math.min(1, this.resScale + 0.15); this.resize(); }
       }
+    },
+    // GAMA MEDIA: la meta son 30 fps. dt = tiempo real entre fotogramas DIBUJADOS (~1/30 s), work = cálculo + dibujo.
+    // Si no llega (más de 1/26 s entre dibujos o más de 26 ms de trabajo) baja la resolución hasta 1×; si sobra, la recupera.
+    adaptMedia(dt, work) {
+      if (this.lowPerf) { this.lowPerf = false; }
+      if (CB.time < 3 || this.trans || dt > 0.25) { this.slowT = this.fastT = 0; return; }
+      this.mDt = (this.mDt || 1 / 30) * 0.9 + dt * 0.1; this.mWork = (this.mWork || 8) * 0.9 + work * 0.1;
+      if ((this.aCool = Math.max(0, (this.aCool || 0) - dt)) > 0) return;
+      const slow = this.mDt > 1 / 26 || this.mWork > 26, fast = this.mDt < 1 / 29 && this.mWork < 12;
+      this.slowT = slow ? (this.slowT || 0) + dt : 0; this.fastT = fast ? (this.fastT || 0) + dt : 0;
+      if (this.slowT > 1.2 && this.resMedia > 1.001) { this.slowT = 0; this.aCool = 2; this.resMedia = Math.max(1, this.resMedia - 0.125); this.resize(); }
+      else if (this.fastT > 6 && this.resMedia < MEDIA_RES - 0.001) { this.fastT = 0; this.aCool = 3; this.resMedia = Math.min(MEDIA_RES, this.resMedia + 0.125); this.resize(); }
     },
     toGame(e) {
       const r = this.canvas.getBoundingClientRect();
@@ -123,30 +143,52 @@ window.CB = window.CB || {};
       this.trans = { phase: 'close', t: 0, make: makeScene, cx: cx == null ? W / 2 : cx, cy: cy == null ? H / 2 : cy };
       CB.Audio.sfx('iris');
     },
-    frame(now) {
-      let dt = (now - this.last) / 1000; this.last = now;
-      if (dt > 1 / 30) dt = 1 / 30;
-      if (dt < 0) dt = 0;
+    // Un paso de juego (lógica): entrada, escena, guardado, efectos y transición
+    step(dt) {
       CB.time += dt;
-      const work0 = performance.now();
       CB.Input.update();
       CB.Audio.tick();
+      if (this.scene && this.scene.update) this.scene.update(dt);
+      // en pausa (o con el menú del mundo abierto) los controles táctiles se apagan; al continuar vuelven
+      const tw = this.wantTouch(this.scene); if (tw !== this.touchWant) { this.touchWant = tw; CB.Touch.show(tw); }
+      CB.Save.tick(dt); if (CB.Aula) CB.Aula.tick(dt); // tiempo de juego del archivo + guardado automático cada 30 s
+      CB.FX.update(dt);
+      this.updateTrans(dt);
+    },
+    render() {
+      const ctx = this.ctx;
+      ctx.setTransform(this.res, 0, 0, this.res, 0, 0);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      if (this.scene && this.scene.draw) this.scene.draw(ctx);
+      CB.FX.drawOverlay(ctx);
+      this.drawToast(ctx);
+      CB.Save.drawIndicator(ctx); // «Guardando…»
+      this.drawTrans(ctx);
+    },
+    frame(now) {
+      const raw = Math.max(0, (now - this.last) / 1000); this.last = now;
       try {
-        if (this.scene && this.scene.update) this.scene.update(dt);
-        // en pausa (o con el menú del mundo abierto) los controles táctiles se apagan; al continuar vuelven
-        const tw = this.wantTouch(this.scene); if (tw !== this.touchWant) { this.touchWant = tw; CB.Touch.show(tw); }
-        CB.Save.tick(dt); if (CB.Aula) CB.Aula.tick(dt); // tiempo de juego del archivo + guardado automático cada 30 s
-        CB.FX.update(dt);
-        this.updateTrans(dt);
-        const ctx = this.ctx;
-        ctx.setTransform(this.res, 0, 0, this.res, 0, 0);
-        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-        if (this.scene && this.scene.draw) this.scene.draw(ctx);
-        CB.FX.drawOverlay(ctx);
-        this.drawToast(ctx);
-        CB.Save.drawIndicator(ctx); // «Guardando…»
-        this.drawTrans(ctx);
-        this.adapt(dt, performance.now() - work0);
+        if (this.media()) {
+          // GAMA MEDIA: 30 FPS. Se dibuja 1 de cada 2 refrescos de pantalla (la mitad de trabajo para el celular), pero la
+          // lógica sigue avanzando en pasos de 1/60 s (2 por dibujo): saltos, balas y choques funcionan igual que a 60 FPS.
+          this.acc = Math.min(0.1, (this.acc || 0) + raw);
+          if (this.acc >= 1 / 30 - 0.004) {
+            const since = this.acc, n = Math.max(1, Math.min(2, Math.round(since * 60)));
+            this.acc = 0;
+            const work0 = performance.now();
+            for (let i = 0; i < n; i++) this.step(1 / 60);
+            this.render(); this.frames = (this.frames || 0) + 1;
+            if (!this.freezeQuality) this.adapt(since, performance.now() - work0);
+          }
+        } else {
+          this.acc = 0;
+          let dt = raw;
+          if (dt > 1 / 30) dt = 1 / 30;
+          const work0 = performance.now();
+          this.step(dt);
+          this.render(); this.frames = (this.frames || 0) + 1;
+          if (!this.freezeQuality) this.adapt(raw, performance.now() - work0);
+        }
       } catch (err) {
         console.error(err);
         this.lastError = err;
