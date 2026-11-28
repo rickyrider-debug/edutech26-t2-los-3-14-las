@@ -18,19 +18,35 @@ Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pant
 ## 3. Evidencia de campo
 
 ### Entrevista
-- **Persona entrevistada:** docente de Ciencias Naturales de [8.º/9.º/10.º] EGB (código `DOC-01`, sin nombre por privacidad)
+- **Persona entrevistada:** docente de Ciencias Naturales de básica superior y bachillerato, con 25 a 35 estudiantes por paralelo (código `DOC-01`, sin nombre por privacidad)
 - **Fecha y medio:** 27 de noviembre de 2026, [WhatsApp / llamada / presencial]
 
 | Pregunta | Respuesta (resumen) |
 |---|---|
-| ¿Cómo sabe hoy qué estudiante no entendió un tema antes del examen? | [respuesta] |
-| ¿Cuánto tarda en detectarlo y qué hace cuando lo detecta? | [respuesta] |
-| Si recibiera una alerta automática por estudiante y tema, ¿la usaría? ¿Por qué medio? | [respuesta] |
+| ¿Cómo detecta hoy que un estudiante no entendió un tema? | Con preguntas en clase, actividades individuales, tareas y pequeñas evaluaciones. |
+| ¿Cuánto tarda y qué hace? | A veces en la misma clase, pero otras veces **varios días o hasta una semana**. Entonces vuelve a explicar, usa otros ejemplos y envía refuerzo. |
+| ¿Qué temas cuestan más? | Los conceptos abstractos: genética, química, física y resolución de problemas. |
+| ¿Los estudiantes preguntan? | **Muchos se quedan callados por vergüenza o miedo a equivocarse**; algunos siguen sin entender. |
+| ¿Recuerda un caso detectado tarde? | Sí: estudiantes que parecían entender, pero fallaban en el trabajo individual por **vacíos de temas anteriores**. |
+| ¿Usaría una alerta automática? ¿Por dónde? | Sí, porque permitiría actuar **antes de las evaluaciones**. Prefiere correo institucional o una plataforma educativa; WhatsApp solo si se cuida la privacidad. |
+| ¿Qué debe traer la alerta? | Código del estudiante, tema, % de aciertos, errores frecuentes y una actividad de refuerzo recomendada. |
+| ¿Cada cuánto? | **Un resumen diario**, más alertas inmediatas solo cuando la dificultad es importante. |
+| ¿Usaría un juego de 10 a 15 min? | Sí, motiva. Le preocupa que **se vuelva una competencia por puntos y no aprendizaje**, y que todos puedan participar. |
+| ¿Qué necesita para adoptarlo? | Internet, dispositivos, que sea sencillo y funcione en los equipos del colegio. Lo aprueban el rector, el vicerrector o la coordinación académica, y se informa a los representantes. |
+| ¿Qué haría que lo abandone? | Fallas frecuentes, mucha configuración, no ver mejoras o que **genere más trabajo del que ahorra**. |
+| Privacidad | Datos protegidos, acceso solo para docentes autorizados, sin resultados individuales públicos, autorización institucional y cumplimiento de la LOPDP. |
 
-**Hallazgos**
-- [hallazgo 1]
-- [hallazgo 2]
-- **Decisión de diseño:** la alerta se envía por [medio que eligió el docente] porque [razón].
+### Hallazgos
+1. **El docente se entera tarde:** puede pasar hasta una semana, y los estudiantes con dudas no las dicen en clase.
+2. **La alerta tiene valor** si llega antes de la evaluación, por tema y con una recomendación.
+3. **No debe sumar trabajo:** es la principal razón por la que abandonaría la herramienta.
+4. **Riesgo del juego:** que premie puntos y no aprendizaje.
+
+### Decisiones de diseño que tomamos por la entrevista
+- La alerta se envía por **correo institucional** (no WhatsApp, por privacidad), con código del estudiante, tema, % de aciertos y una actividad de refuerzo.
+- **Dos niveles:** alerta inmediata si el desempeño es menor al 50 %, y resumen diario del curso.
+- La dificultad adaptativa y el quiz están ligados al **tema del currículo**, no a ganar puntos: el quiz pesa más que el puntaje del juego.
+- Solo códigos `EST-###`, acceso solo para el docente del curso y sin rankings públicos.
 
 ### Dato de contexto
 - PISA 2022 (OCDE): cerca de 3 de cada 10 estudiantes se distraen con dispositivos digitales en la mayoría o en todas sus clases de matemáticas.
