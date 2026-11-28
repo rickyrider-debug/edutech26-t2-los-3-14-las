@@ -2,17 +2,23 @@
 
 **Hackathon EduTech Eight Academy by n8n 2026 · Track T2 · Infraestructura y mejora de sistemas educativos estudiantiles**
 
-> Detectamos **qué estudiante no entendió qué tema de Ciencias antes del examen**, con micro-evaluaciones dentro de un juego que a los estudiantes ya les gusta jugar, y avisamos al docente de forma automática con n8n.
+> Convertimos la práctica digital diaria del estudiante en **analítica de aprendizaje por tema**, con micro-evaluaciones, dificultad adaptativa y alertas automáticas en n8n, para que el docente sepa **quién no entendió qué tema antes del examen**.
+
+### Por qué es T2 (infraestructura y sistemas estudiantiles)
+El T2 pregunta: *¿qué sistema usa el estudiante a diario y cómo lo hacemos más útil, abierto y confiable?* Nuestra respuesta corresponde al reto de ejemplo **"Analítica de aprendizaje"**:
+- **Más útil:** cada sesión de práctica genera datos por estudiante y por tema, y el sistema ajusta la dificultad en el momento.
+- **Abierto:** los resultados viajan en JSON simple por un webhook. Cualquier front-end (el juego, una página web o una LMS) puede enviarlos, y los workflows de n8n son exportables y están en este repo.
+- **Confiable:** si n8n falla, el estudiante sigue practicando con la dificultad por defecto. Solo se usan códigos `EST-###`, el acceso es solo para el docente y no hay rankings públicos.
 
 ## 1. Problema
 
-En Ciencias Naturales (cuerpo humano, células, sistema inmune) los contenidos son abstractos y se aprenden de memoria. Hoy el docente se entera de que un estudiante no entendió un tema **recién cuando reprueba el examen**. Para entonces ya no hay tiempo de reforzar, y el estudiante se desmotiva.
+En Ciencias Naturales los contenidos son abstractos (células, sistema inmune, genética, química). Las herramientas digitales que usa el estudiante para practicar **no le devuelven información al docente**, que se entera de que alguien no entendió un tema **varios días o hasta una semana después**, muchas veces recién en la evaluación. Además, los estudiantes con dudas no preguntan en clase por vergüenza (ver la entrevista en la sección 3).
 
-Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pantallas. En PISA 2022 (OCDE), cerca de **3 de cada 10 estudiantes** dijeron distraerse con dispositivos digitales en la mayoría o en todas sus clases de matemáticas. En lugar de competir contra el juego, lo usamos como un instrumento de evaluación formativa: sesiones cortas, guiadas por el docente y con objetivos del currículo.
+Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pantallas. En PISA 2022 (OCDE), cerca de **3 de cada 10 estudiantes** dijeron distraerse con dispositivos digitales en la mayoría o en todas sus clases de matemáticas. En lugar de competir contra eso, convertimos ese tiempo de pantalla en práctica guiada que **produce datos útiles para el docente**.
 
 ## 2. Usuario
 
-- **Usuario principal:** docente de Ciencias Naturales de 8.º a 10.º de EGB, que necesita saber a tiempo quién necesita refuerzo y en qué tema.
+- **Usuario principal:** docente de Ciencias Naturales de básica superior y bachillerato (25 a 35 estudiantes por paralelo), que necesita saber a tiempo quién necesita refuerzo y en qué tema.
 - **Usuario secundario:** el estudiante, que practica jugando y recibe una dificultad ajustada a su nivel.
 
 ## 3. Evidencia de campo
