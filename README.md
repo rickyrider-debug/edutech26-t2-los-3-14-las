@@ -1,6 +1,6 @@
 # CELLBOUND Alerta · Detección temprana en Ciencias
 
-**Hackathon EduTech Eight Academy by n8n 2026 · Track T1 · Problemáticas de la educación**
+**Hackathon EduTech Eight Academy by n8n 2026 · Track T2 · Infraestructura y mejora de sistemas educativos estudiantiles**
 
 > Detectamos **qué estudiante no entendió qué tema de Ciencias antes del examen**, con micro-evaluaciones dentro de un juego que a los estudiantes ya les gusta jugar, y avisamos al docente de forma automática con n8n.
 
