@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#120a04">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CELLBOUND">
+  <meta name="description" content="Videojuego 2D de acción, plataformas y Run & Gun dentro del cuerpo humano, con estilo de dibujos animados de los años 30.">
+  <title>CELLBOUND: The Microscopic Battle</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game" class="vintage" width="960" height="540"></canvas>
+    <div id="touch"></div>
+    <div id="dialog"></div>
+    <div id="rotate"><div class="rot-icon">📱↻</div><p>Gira tu dispositivo a horizontal para jugar</p></div>
+  </div>
+  <noscript>CELLBOUND necesita JavaScript activado.</noscript>
+
+  <!-- Núcleo -->
+  <script src="js/core/compat.js"></script>
+  <script src="js/core/engine.js"></script>
+  <script src="js/core/input.js"></script>
+  <script src="js/core/save.js"></script>
+  <script src="js/core/accounts.js"></script>
+  <script src="js/core/classroom.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/fx.js"></script>
+  <script src="js/art/art.js"></script>
+  <script src="js/art/ink.js"></script>
+  <script src="js/art/villains.js"></script>
+  <script src="js/art/enemyart.js"></script>
+  <script src="js/art/stage.js"></script>
+  <script src="js/game/toon.js"></script>
+  <!-- Datos -->
+  <script src="js/data/skins.js"></script>
+  <script src="js/data/attacks.js"></script>
+  <script src="js/data/pharmacy.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/quiz.js"></script>
+  <script src="js/data/anatomy.js"></script>
+  <script src="js/data/tutorial.js"></script>
+  <!-- Jugabilidad -->
+  <script src="js/game/enemies.js"></script>
+  <script src="js/game/player.js"></script>
+  <script src="js/game/specials.js"></script>
+  <script src="js/game/bosses.js"></script>
+  <script src="js/game/bossart.js"></script>
+  <script src="js/game/levelgen.js"></script>
+  <script src="js/game/level.js"></script>
+  <script src="js/game/flight.js"></script>
+  <script src="js/game/runsave.js"></script>
+  <script src="js/game/tutorial.js"></script>
+  <!-- Escenas -->
+  <script src="js/scenes/ui.js"></script>
+  <script src="js/scenes/flow.js"></script>
+  <script src="js/scenes/quiz.js"></script>
+  <script src="js/scenes/accounts.js"></script>
+  <script src="js/scenes/map.js"></script>
+  <script src="js/scenes/overworld.js"></script>
+  <script src="js/scenes/title.js"></script>
+  <script src="js/scenes/skins.js"></script>
+  <script src="js/scenes/pharmacy.js"></script>
+  <script src="js/scenes/files.js"></script>
+  <script src="js/scenes/showcase.js"></script>
+  <script src="js/scenes/encyclopedia.js"></script>
+  <script src="js/scenes/settings.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

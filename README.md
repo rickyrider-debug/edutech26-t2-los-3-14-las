@@ -136,6 +136,17 @@ curl -X POST http://localhost:5678/webhook/cellbound-resultado \
 
 La URL del webhook se configura en `CONFIG.webhook` de `src/cellbound-quiz.js` (ver `.env.example`).
 
+### Jugar CELLBOUND (carpeta [`juego/`](juego/))
+
+El juego completo está en [`juego/`](juego/): es HTML5/Canvas puro, sin instalar nada.
+
+- **En el navegador:** descarga o clona el repo y abre `juego/index.html`, o sírvelo con `npx serve juego`. Para jugarlo en línea, activa **GitHub Pages** en tu copia (Settings → Pages → rama `main`, carpeta `/`); el juego queda en `https://<usuario>.github.io/<repo>/juego/`.
+- **Android, MAXHUB y OneScreen:** instala [`juego/descargas/CELLBOUND-v2.12.0.apk`](juego/descargas/CELLBOUND-v2.12.0.apk) (Android 5.0 o superior; hay que permitir "orígenes desconocidos").
+- **PC Windows:** el ZIP pesa más de 100 MB y GitHub no lo acepta en el repo; para generarlo: `cd juego/pc && bash build-pc.sh` (necesita Node.js e internet).
+- **Docente:** el juego tiene inicio de sesión con correo (estudiante o profesor con PIN), puntaje y nota según la escala que elija el profesor, y el panel **Aula en vivo**, donde ve en la Wi-Fi del aula quién está conectado, en qué nivel, su puntaje y nota y su última conexión (APK y PC; la versión web no puede).
+- **Pruebas:** `cd juego && node tests/run-tests.js` (necesita Chrome y `puppeteer-core`). Detalles técnicos en [`juego/README.md`](juego/README.md).
+- Para firmar tu propio APK, `juego/android/build-apk.sh` crea una clave nueva; la clave del equipo **no** está en el repo.
+
 ## 7. Datos y privacidad
 
 - Solo usamos el **dataset sintético** del hackathon (ver [`data/README.md`](data/README.md)). Los estudiantes se identifican con códigos `EST-###`.

@@ -1,0 +1,8 @@
+{
+  "name": "cellbound",
+  "productName": "CELLBOUND",
+  "version": "2.7.2",
+  "description": "CELLBOUND: The Microscopic Battle — Run & Gun estilo Cuphead dentro del cuerpo humano",
+  "main": "main.js",
+  "author": "CELLBOUND"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "CELLBOUND: The Microscopic Battle",
+  "short_name": "CELLBOUND",
+  "description": "Run & Gun de los años 30 dentro del cuerpo humano.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120a04",
+  "theme_color": "#120a04",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

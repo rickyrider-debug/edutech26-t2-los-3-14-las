@@ -1,0 +1,28 @@
+CELLBOUND: THE MICROSCOPIC BATTLE — Versión para PC (Windows)
+================================================================
+
+CÓMO JUGAR
+1. Descomprime todo el ZIP en una carpeta (por ejemplo, en Documentos\CELLBOUND).
+   Importante: no lo abras desde dentro del ZIP; primero «Extraer todo».
+2. Abre CELLBOUND.exe (doble clic). No necesita internet ni instalación.
+3. Si Windows muestra «Windows protegió su PC», pulsa «Más información» y luego
+   «Ejecutar de todas formas». Sale porque el juego no tiene firma comercial de Microsoft.
+
+CONTROLES DE TECLADO
+  Moverse ............ Flechas o A / D (W / S arriba y abajo)
+  Saltar ............. Z o Espacio
+  Disparar ........... X o J            Disparo continuo: R
+  Esquivar (dash) .... C o Shift        Habilidad EX / Súper: V o K
+  Cambiar arma ....... Q o Tab          Fijar puntería: E o Ctrl
+  Pausa .............. Esc o P          Pantalla completa: F11 (o Alt+Enter)
+  Parry: salta y vuelve a pulsar SALTO cuando estés sobre algo rosa.
+
+MANDO
+  Funciona con mandos de Xbox y compatibles (A saltar, X disparar, B esquivar,
+  Y habilidad, RT disparo continuo, LB cambiar arma). Se pueden cambiar en Configuración.
+
+TU PARTIDA
+  Se guarda sola en %APPDATA%\CELLBOUND. Si actualizas a una versión nueva,
+  sustituye la carpeta del juego: la partida se conserva.
+
+Requisitos: Windows 10 u 11 de 64 bits.
