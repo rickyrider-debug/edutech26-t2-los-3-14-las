@@ -57,6 +57,14 @@ Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pant
 ### Dato de contexto
 - PISA 2022 (OCDE): cerca de 3 de cada 10 estudiantes se distraen con dispositivos digitales en la mayoría o en todas sus clases de matemáticas.
 
+### Evidencia con datos (dataset sintético)
+Cruzamos las notas de **Ciencias Naturales** con la asistencia (sep–dic 2025) de los 240 estudiantes del dataset ficticio oficial ([`src/analisis/riesgo_ciencias.py`](src/analisis/riesgo_ciencias.py), detalle en [`data/resultados/riesgo_ciencias.csv`](data/resultados/riesgo_ciencias.csv)):
+- **75 de 240 estudiantes (31 %)** tienen promedio bajo (< 7) en Ciencias Naturales.
+- **La asistencia y las notas van juntas** (correlación r = 0,31): quienes asisten menos del 90 % de los días promedian **7,06**, frente a **7,75** de quienes asisten más; y el 43 % de ellos tiene promedio bajo, contra el 26 % del resto.
+- **32 estudiantes** combinan promedio bajo y asistencia menor al 90 %: son los que el sistema debería priorizar primero (por ejemplo `EST-127`, `EST-178` y `EST-153`, con promedios de 4,65 a 5,12).
+
+Son datos 100 % sintéticos: muestran que el cruce funciona y qué señal entregaría, no describen a un colegio real.
+
 ## 4. Solución
 
 1. El estudiante juega una isla en una sesión corta (10 a 15 minutos), dentro de la clase.
