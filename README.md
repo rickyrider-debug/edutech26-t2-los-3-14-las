@@ -103,19 +103,35 @@ flowchart LR
 **Requisitos:** Node.js 20 o superior, y un navegador.
 
 ```bash
-# 1. Levantar n8n local
-npx n8n            # o: npm i -g n8n && n8n start
-# 2. Abrir http://localhost:5678, crear la cuenta de dueño
-# 3. Importar n8n/01-resultados-quiz.json (menú ⋯ → Import from File) y publicarlo (Publish / Active)
-# 4. Abrir src/prueba-quiz.html en el navegador → "Terminar isla → abrir quiz"
+# 1. Instalar n8n
+npm i -g n8n
+# 2. Variables de entorno: copiar el ejemplo y completar los correos
+cp .env.example .env          # en Windows: copy .env.example .env
+# 3. Levantar n8n cargando .env
+powershell -ExecutionPolicy Bypass -File scripts/iniciar-n8n.ps1
+#    (Linux/Mac: set -a; . ./.env; set +a; n8n start)
+# 4. Abrir http://localhost:5678, crear la cuenta de dueño
+# 5. Importar n8n/01-resultados-quiz.json (menú ⋯ → Import from File) y publicarlo (Publish / Active)
+# 6. Abrir src/prueba-quiz.html en el navegador → "Terminar isla → abrir quiz"
 ```
+
+### Configurar el correo de alerta
+1. En `.env`, define `ALERTA_DOCENTE_EMAIL` (quién recibe) y `ALERTA_REMITENTE_EMAIL` (quién envía). Deja `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` para que el workflow pueda leerlas, y reinicia n8n.
+2. En n8n, abre el nodo **"Enviar correo al docente"** → *Credential* → *Create new* → **SMTP**:
+   - Gmail: host `smtp.gmail.com`, puerto `465`, SSL/TLS activado, usuario = tu correo, contraseña = una **contraseña de aplicación** (Cuenta de Google → Seguridad → Verificación en 2 pasos → Contraseñas de aplicaciones).
+   - Correo institucional: pide el host y el puerto SMTP a sistemas.
+3. Guarda y vuelve a publicar el workflow. **Las credenciales viven solo en n8n, nunca en el repo.**
+
+**Qué hace la alerta:** si el estudiante saca menos del 50 %, el workflow lee [`data/resultados/riesgo_ciencias.csv`](data/resultados/riesgo_ciencias.csv) (desde la URL raw de este repo). Si el estudiante tiene `riesgo_alto = True`, el asunto lleva **[PRIORIDAD ALTA]** y el mensaje incluye su promedio de Ciencias y su % de asistencia. Siempre agrega una **actividad de refuerzo** según el tema.
+**Si algo falla:** si no se puede leer el CSV, la alerta sale sin prioridad; si el correo falla, el workflow no se rompe (*On Error → Continue*) y el juego igual recibe su respuesta.
 
 Prueba directa del webhook:
 ```bash
 curl -X POST http://localhost:5678/webhook/cellbound-resultado \
   -H "Content-Type: application/json" \
-  -d '{"estudiante":"EST-045","isla":2,"tema":"bacterias","quiz_correctas":1,"quiz_total":3,"muertes":9}'
-# → {"ok":true,"estudiante":"EST-045","porcentaje":33,"en_riesgo":true,"siguiente_dificultad":"facil"}
+  -d '{"estudiante":"EST-127","isla":2,"tema":"bacterias","quiz_correctas":1,"quiz_total":3,"muertes":9}'
+# → {"ok":true,"estudiante":"EST-127","porcentaje":33,"en_riesgo":true,"siguiente_dificultad":"facil"}
+# y al docente le llega: "[PRIORIDAD ALTA] Alerta CELLBOUND: EST-127 necesita refuerzo en bacterias"
 ```
 
 La URL del webhook se configura en `CONFIG.webhook` de `src/cellbound-quiz.js` (ver `.env.example`).

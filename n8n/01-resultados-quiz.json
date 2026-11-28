@@ -6,13 +6,18 @@
         "httpMethod": "POST",
         "path": "cellbound-resultado",
         "responseMode": "responseNode",
-        "options": { "allowedOrigins": "*" }
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "a1",
       "name": "Webhook: resultado del juego",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [0, 0],
+      "position": [
+        0,
+        0
+      ],
       "webhookId": "cellbound-resultado"
     },
     {
@@ -23,7 +28,10 @@
       "name": "Calcular desempeño",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [240, 0]
+      "position": [
+        240,
+        0
+      ]
     },
     {
       "parameters": {
@@ -35,18 +43,29 @@
       "name": "Responder al juego (dificultad adaptativa)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [480, -120]
+      "position": [
+        480,
+        -120
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
           "conditions": [
             {
               "id": "c1",
               "leftValue": "={{ $json.en_riesgo }}",
               "rightValue": "",
-              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
@@ -57,33 +76,136 @@
       "name": "¿Estudiante en riesgo? (< 50%)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [480, 120]
+      "position": [
+        480,
+        120
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const r = $json;\nreturn [{ json: {\n  para: 'docente@colegio-ficticio.edu',\n  asunto: `Alerta CELLBOUND: ${r.estudiante} necesita refuerzo`,\n  mensaje: `El estudiante ${r.estudiante} obtuvo ${r.quiz_correctas}/${r.quiz_total} (${r.porcentaje}%) en el quiz de la isla ${r.isla}${r.tema ? ' (tema: ' + r.tema + ')' : ''}. Se recomienda repasar este tema con el/ella. Fecha: ${r.fecha}.`\n} }];"
+        "jsCode": "// Alerta al docente: resultado del quiz + riesgo del dataset sintético + actividad de refuerzo\nconst r = $('¿Estudiante en riesgo? (< 50%)').first().json;\n\n// 1) Buscar al estudiante en data/resultados/riesgo_ciencias.csv (si no se pudo leer, se sigue sin prioridad)\nconst csv = String($input.first().json.csv || '');\nlet fila = null;\nconst lineas = csv.trim().split(/\\r?\\n/);\nif (lineas.length > 1) {\n  const cab = lineas[0].split(',');\n  for (const l of lineas.slice(1)) {\n    const v = l.split(',');\n    if (v[0] === r.estudiante) { fila = Object.fromEntries(cab.map((c, i) => [c, v[i]])); break; }\n  }\n}\nconst prioridadAlta = !!fila && String(fila.riesgo_alto).toLowerCase() === 'true';\n\n// 2) Actividad de refuerzo recomendada según el tema (pedido del docente en la entrevista)\nconst REFUERZO = {\n  'neutrofilos y defensa innata': 'Repasar la Enciclopedia: neutrófilos y fagocitosis; repetir la Isla 1 en modo fácil.',\n  'bacterias': 'Repasar la Enciclopedia: bacterias; actividad: clasificar ejemplos de bacterias útiles y dañinas.',\n  'virus y anticuerpos': 'Repasar la Enciclopedia: virus, anticuerpos y vacunas; explicar con sus palabras cómo funciona una vacuna.',\n  'sangre y heridas': 'Repasar la Enciclopedia: glóbulos rojos y plaquetas; dibujar qué pasa en una herida.',\n  'COVID-19': 'Repasar la Enciclopedia: SARS-CoV-2; listar 3 medidas de prevención y por qué funcionan.'\n};\nconst refuerzo = REFUERZO[r.tema] || `Repasar la Enciclopedia: ${r.tema || 'tema de la isla ' + r.isla}.`;\n\nconst prefijo = prioridadAlta ? '[PRIORIDAD ALTA] ' : '';\nconst lineasMsg = [\n  `Estudiante: ${r.estudiante}`,\n  `Tema: ${r.tema || '-'} (isla ${r.isla})`,\n  `Aciertos en el quiz: ${r.quiz_correctas}/${r.quiz_total} (${r.porcentaje}%)`,\n];\nif (prioridadAlta) {\n  lineasMsg.push('', 'PRIORIDAD ALTA según el dataset del colegio:',\n    `- Promedio de Ciencias: ${fila.promedio_ciencias}/10`,\n    `- Asistencia: ${fila.asistencia_pct}%`,\n    `- Curso: ${fila.curso} ${fila.paralelo}`);\n} else if (!fila) {\n  lineasMsg.push('', '(No se encontró al estudiante en el análisis de riesgo, o no se pudo leer.)');\n}\nlineasMsg.push('', `Actividad de refuerzo recomendada: ${refuerzo}`, '',\n  `Fecha: ${r.fecha}`, 'Mensaje automático de CELLBOUND Alerta. Es una señal para el docente, no un diagnóstico.');\n\nreturn [{ json: {\n  estudiante: r.estudiante,\n  prioridad_alta: prioridadAlta,\n  promedio_ciencias: fila ? Number(fila.promedio_ciencias) : null,\n  asistencia_pct: fila ? Number(fila.asistencia_pct) : null,\n  actividad_refuerzo: refuerzo,\n  asunto: `${prefijo}Alerta CELLBOUND: ${r.estudiante} necesita refuerzo en ${r.tema || 'Ciencias'}`,\n  mensaje: lineasMsg.join('\\n')\n} }];"
       },
       "id": "a5",
       "name": "Preparar alerta al docente",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [720, 100]
+      "position": [
+        960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/rickyrider-debug/edutech26-t2-los-3-14-las/main/data/resultados/riesgo_ciencias.csv",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "csv"
+            }
+          },
+          "timeout": 8000
+        }
+      },
+      "id": "a6",
+      "name": "Leer riesgo del dataset (CSV)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERTA_REMITENTE_EMAIL }}",
+        "toEmail": "={{ $env.ALERTA_DOCENTE_EMAIL }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.mensaje }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a7",
+      "name": "Enviar correo al docente",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "cellbound-email"
     }
   ],
   "connections": {
     "Webhook: resultado del juego": {
-      "main": [[{ "node": "Calcular desempeño", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Calcular desempeño",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Calcular desempeño": {
-      "main": [[
-        { "node": "Responder al juego (dificultad adaptativa)", "type": "main", "index": 0 },
-        { "node": "¿Estudiante en riesgo? (< 50%)", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "Responder al juego (dificultad adaptativa)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Estudiante en riesgo? (< 50%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "¿Estudiante en riesgo? (< 50%)": {
-      "main": [[{ "node": "Preparar alerta al docente", "type": "main", "index": 0 }], []]
+      "main": [
+        [
+          {
+            "node": "Leer riesgo del dataset (CSV)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Leer riesgo del dataset (CSV)": {
+      "main": [
+        [
+          {
+            "node": "Preparar alerta al docente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar alerta al docente": {
+      "main": [
+        [
+          {
+            "node": "Enviar correo al docente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" },
-  "active": false
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "VTTibrFwcporwsAB"
 }
