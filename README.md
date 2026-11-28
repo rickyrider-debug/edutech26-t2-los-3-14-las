@@ -147,6 +147,15 @@ El juego completo está en [`juego/`](juego/): es HTML5/Canvas puro, sin instala
 - **Pruebas:** `cd juego && node tests/run-tests.js` (necesita Chrome y `puppeteer-core`). Detalles técnicos en [`juego/README.md`](juego/README.md).
 - Para firmar tu propio APK, `juego/android/build-apk.sh` crea una clave nueva; la clave del equipo **no** está en el repo.
 
+### Jugar con el juego conectado a n8n
+1. Enciende n8n y verifica que el workflow "CELLBOUND - 01" esté **Published**.
+2. Abre `juego/index.html?est=EST-127` en el navegador. Si n8n no está en `localhost:5678`, agrega `&webhook=<URL del webhook>`. Si no pones `est`, el juego pide el código EST-### la primera vez.
+3. Juega una isla hasta el jefe. Al ganarle aparece el **Examen de la isla** (3 preguntas).
+4. Al terminar el examen, el juego ([`juego/js/core/n8n.js`](juego/js/core/n8n.js)) envía a n8n `{estudiante, isla, tema, quiz_correctas, quiz_total}`. n8n responde la **dificultad de la siguiente isla** (fácil, normal o difícil) y, si el desempeño es menor al 50 %, envía la **alerta al docente**, con **PRIORIDAD ALTA** si el estudiante está en riesgo según el dataset.
+5. Si n8n no responde, el juego sigue en dificultad normal: el estudiante nunca queda bloqueado.
+
+Privacidad: el juego solo envía el código EST-###, nunca el nombre ni el correo del estudiante.
+
 ## 7. Datos y privacidad
 
 - Solo usamos el **dataset sintético** del hackathon (ver [`data/README.md`](data/README.md)). Los estudiantes se identifican con códigos `EST-###`.
