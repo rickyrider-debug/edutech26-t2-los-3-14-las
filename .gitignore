@@ -4,3 +4,9 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Juego: claves de firma y compilaciones (no se suben)
+*.keystore
+*.jks
+juego/android/build/
+juego/pc/build/

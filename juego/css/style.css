@@ -1,0 +1,86 @@
+/* CELLBOUND — estilos de la página, controles táctiles y diálogos */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #120a04; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { font-family: "Lilita One", "Arial Black", sans-serif; color: #fff6e0; }
+#game-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#game { display: block; background: #1a1008; image-rendering: auto; touch-action: none; box-shadow: 0 0 40px rgba(0,0,0,.6); }
+#game.vintage { filter: sepia(.12) contrast(1.1) saturate(1.15); }
+
+/* ---------- Controles táctiles ---------- */
+#touch { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; pointer-events: none; display: none; }
+#touch.show { display: block; }
+#touch > * { position: absolute; pointer-events: auto; touch-action: none; transform: translate(-50%, -50%); }
+.t-joy { width: 150px; max-width: 34vh; width: min(150px, 34vh); height: 150px; max-height: 34vh; height: min(150px, 34vh); border-radius: 50%; background: rgba(255,246,224,.18); border: 4px solid rgba(26,16,8,.75); }
+/* Joystick libre: zona invisible en la mitad izquierda; el aro aparece bajo el pulgar y lo sigue */
+#touch > .t-zone { left: 0; top: 38%; width: 40%; height: 62%; transform: none; background: transparent; z-index: 0; display: none; }
+#touch.joy-free:not(.editing) > .t-zone { display: block; }
+#touch.joy-free:not(.editing) > .t-joy { opacity: .55; transition: opacity .15s, left .12s ease-out, top .12s ease-out; }
+#touch.joy-free:not(.editing) > .t-joy.active { opacity: 1; transition: opacity .1s; }
+#touch > .t-joy, #touch > .t-btn, #touch > .t-pause { z-index: 1; }
+.t-knob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%; background: #fff6e0; border: 4px solid #1a1008; box-shadow: 0 4px 0 rgba(0,0,0,.35); transition: transform .04s; }
+.t-btn { width: 84px; max-width: 19vh; width: min(84px, 19vh); height: 84px; max-height: 19vh; height: min(84px, 19vh); border-radius: 50%; border: 4px solid #1a1008; background: #fff6e0; color: #1a1008; font: 14px "Lilita One", sans-serif; box-shadow: 0 5px 0 rgba(0,0,0,.4); opacity: .62; } /* semitransparentes: se ven los enemigos detrás */
+.t-btn.small { width: 62px; max-width: 14vh; width: min(62px, 14vh); height: 62px; max-height: 14vh; height: min(62px, 14vh); font-size: 12px; }
+.t-btn.on { transform: translate(-50%, -46%) !important; box-shadow: 0 1px 0 rgba(0,0,0,.4); filter: brightness(.85); opacity: .95; }
+.t-jump { background: #8cc068; } .t-shoot { background: #ffd84a; } .t-dash { background: #6fa8dc; } .t-ex { background: #ff7eb6; }
+.t-auto.active { background: #ffd84a; }
+.t-pause { width: 52px; height: 52px; border-radius: 12px; border: 4px solid #1a1008; background: #fff6e0; font: 18px "Lilita One", sans-serif; color: #1a1008; }
+.t-edit-bar { display: none; left: 50% !important; top: 8% !important; background: #fff6e0; color: #1a1008; border: 4px solid #1a1008; border-radius: 12px; padding: 8px 12px; gap: 8px; align-items: center; font-size: 16px; }
+.t-edit-bar button { font: 16px "Lilita One", sans-serif; border: 3px solid #1a1008; border-radius: 8px; background: #ffd84a; padding: 6px 12px; }
+/* Mundo 2.5D: solo joystick, SALTO (entrar/hablar), ESQUIVE (correr) y pausa */
+#touch.explore:not(.editing) > .t-shoot, #touch.explore:not(.editing) > .t-ex, #touch.explore:not(.editing) > .small { display: none; }
+#touch.editing { display: block; background: rgba(20,10,4,.25); }
+#touch.editing .t-edit-bar { display: flex; }
+#touch.editing > .t-btn, #touch.editing > .t-joy, #touch.editing > .t-pause { outline: 3px dashed #ffd84a; outline-offset: 4px; cursor: move; }
+
+/* ---------- Diálogos (exportar / importar partida) ---------- */
+#dialog { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,10,4,.6); z-index: 10; }
+#dialog.show { display: flex; }
+/* si no cabe (teclado en pantalla, teléfono horizontal) se desplaza en vez de cortarse por arriba y por abajo */
+#dialog { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 0; box-sizing: border-box; }
+#dialog > .dlg { margin: auto; }
+@media (max-height: 520px) {
+  .dlg { padding: 10px 16px; border-width: 4px; }
+  .dlg h2 { font-size: 20px; margin-bottom: 4px; }
+  .dlg p { font-size: 13px; margin: 4px 0; }
+  .dlg .dlg-in { font-size: 16px; padding: 6px 8px; margin: 5px 0; }
+  .dlg textarea { height: 70px; }
+  .dlg button { font-size: 15px; padding: 6px 12px; }
+  .dlg .dlg-scroll { max-height: 58vh; }
+}
+.dlg { width: 560px; max-width: 92vw; width: min(560px, 92vw); background: #f6ead0; color: #1a1008; border: 5px solid #1a1008; border-radius: 18px; padding: 18px 22px; box-shadow: 8px 9px 0 rgba(0,0,0,.45); font-family: "Lilita One", sans-serif; }
+.dlg h2 { margin: 0 0 8px; color: #c8322b; font-family: "Rye", serif; font-weight: normal; }
+.dlg p { margin: 6px 0; font-size: 15px; line-height: 1.35; }
+.dlg textarea { width: 100%; height: 110px; font: 12px monospace; border: 3px solid #1a1008; border-radius: 8px; padding: 8px; resize: none; user-select: text; -webkit-user-select: text; }
+.dlg input[type=file] { margin: 8px 0; font-size: 14px; }
+.dlg .row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.dlg button { font: 17px "Lilita One", sans-serif; border: 3px solid #1a1008; border-radius: 10px; background: #ffd84a; padding: 8px 16px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.dlg button.danger { background: #e8574a; color: #fff; }
+.dlg .dlg-in { display: block; width: 100%; box-sizing: border-box; margin: 8px 0; font: 18px "Lilita One", sans-serif; padding: 8px 10px; border: 3px solid #1a1008; border-radius: 8px; user-select: text; -webkit-user-select: text; }
+.dlg .dlg-err { color: #c8322b; min-height: 1.2em; }
+.dlg .dlg-scroll { max-height: 52vh; overflow: auto; border: 3px solid #1a1008; border-radius: 8px; background: #fff6e0; }
+.dlg .dlg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dlg .dlg-table th, .dlg .dlg-table td { padding: 5px 6px; border-bottom: 1px solid #d6c4ac; text-align: left; }
+.dlg .dlg-table th { position: sticky; top: 0; background: #ffd84a; }
+.dlg button.mini { font-size: 12px; padding: 3px 8px; box-shadow: none; background: #f4a3a0; }
+
+/* ---------- Aviso de orientación ---------- */
+#rotate { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: #120a04; z-index: 20; text-align: center; padding: 30px; }
+#rotate.show { display: flex; }
+#rotate .rot-icon { font-size: 64px; animation: rot 1.6s ease-in-out infinite; }
+#rotate p { font-size: 22px; }
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+
+/* Pantallas muy grandes (pizarras interactivas de aula, 4K): los controles crecen con la pantalla */
+@media (min-height: 1100px) {
+  .t-joy { width: 17vh; height: 17vh; max-width: none; max-height: none; }
+  .t-btn { width: 9vh; height: 9vh; max-width: none; max-height: none; font-size: 1.5vh; }
+  .t-btn.small { width: 6.6vh; height: 6.6vh; font-size: 1.2vh; }
+  .t-pause { width: 5.5vh; height: 5.5vh; font-size: 2vh; }
+}
+/* Compatibilidad con WebView antiguos (pantallas interactivas MAXHUB, OneScreen… con Android 7–10 sin actualizar):
+   sin «gap» en flexbox, la separación se hace con márgenes */
+@supports not (inset: 0) {
+  .dlg .row > * { margin: 0 10px 8px 0; }
+  .t-edit-bar > * { margin-right: 8px; }
+}
