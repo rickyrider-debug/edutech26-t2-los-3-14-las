@@ -19,7 +19,7 @@ Al mismo tiempo, la atención de los estudiantes se va a los juegos y a las pant
 
 ### Entrevista
 - **Persona entrevistada:** docente de Ciencias Naturales de básica superior y bachillerato, con 25 a 35 estudiantes por paralelo (código `DOC-01`, sin nombre por privacidad)
-- **Fecha y medio:** 27 de noviembre de 2026, [WhatsApp / llamada / presencial]
+- **Fecha y medio:** 27 de noviembre de 2026, WhatsApp
 
 | Pregunta | Respuesta (resumen) |
 |---|---|
