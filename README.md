@@ -102,6 +102,15 @@ flowchart LR
 
 **Requisitos:** Node.js 20 o superior, y un navegador.
 
+### Demo rápida (un solo comando, Windows)
+Con n8n instalado, `.env` completo, el workflow publicado y la credencial SMTP configurada:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\iniciar-demo.ps1
+```
+El script arranca **n8n** (cargando `.env`) y el **servidor del juego** en `http://localhost:8090` (si no estaban corriendo ya) y abre en Edge tres pestañas: el **juego** como `EST-127`, las **ejecuciones de n8n** (`/home/executions`) y **Gmail**, para ver la alerta llegar en vivo.
+
+### Instalación paso a paso
+
 ```bash
 # 1. Instalar n8n
 npm i -g n8n
