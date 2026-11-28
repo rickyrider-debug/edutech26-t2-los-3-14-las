@@ -1,0 +1,89 @@
+{
+  "name": "CELLBOUND - 01 Resultados del quiz y alerta al docente",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cellbound-resultado",
+        "responseMode": "responseNode",
+        "options": { "allowedOrigins": "*" }
+      },
+      "id": "a1",
+      "name": "Webhook: resultado del juego",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "cellbound-resultado"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza el resultado que envía el juego y calcula el riesgo\nconst b = $json.body || {};\nconst correctas = Number(b.quiz_correctas) || 0;\nconst total = Number(b.quiz_total) || 0;\nconst pct = total > 0 ? correctas / total : 0;\nconst item = {\n  estudiante: String(b.estudiante || 'DESCONOCIDO'),\n  isla: Number(b.isla) || 0,\n  tema: String(b.tema || ''),\n  quiz_correctas: correctas,\n  quiz_total: total,\n  porcentaje: Math.round(pct * 100),\n  muertes: Number(b.muertes) || 0,\n  en_riesgo: total > 0 && pct < 0.5,\n  fecha: new Date().toISOString()\n};\n// Historial simple (solo se guarda en ejecuciones de produccion, con el workflow activo)\nconst store = $getWorkflowStaticData('global');\nstore.resultados = (store.resultados || []).concat(item).slice(-2000);\nreturn [{ json: item }];"
+      },
+      "id": "a2",
+      "name": "Calcular desempeño",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, estudiante: $json.estudiante, porcentaje: $json.porcentaje, en_riesgo: $json.en_riesgo, siguiente_dificultad: $json.porcentaje < 50 ? 'facil' : ($json.porcentaje < 80 ? 'normal' : 'dificil') } }}",
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Responder al juego (dificultad adaptativa)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [480, -120]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.en_riesgo }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a4",
+      "name": "¿Estudiante en riesgo? (< 50%)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nreturn [{ json: {\n  para: 'docente@colegio-ficticio.edu',\n  asunto: `Alerta CELLBOUND: ${r.estudiante} necesita refuerzo`,\n  mensaje: `El estudiante ${r.estudiante} obtuvo ${r.quiz_correctas}/${r.quiz_total} (${r.porcentaje}%) en el quiz de la isla ${r.isla}${r.tema ? ' (tema: ' + r.tema + ')' : ''}. Se recomienda repasar este tema con el/ella. Fecha: ${r.fecha}.`\n} }];"
+      },
+      "id": "a5",
+      "name": "Preparar alerta al docente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 100]
+    }
+  ],
+  "connections": {
+    "Webhook: resultado del juego": {
+      "main": [[{ "node": "Calcular desempeño", "type": "main", "index": 0 }]]
+    },
+    "Calcular desempeño": {
+      "main": [[
+        { "node": "Responder al juego (dificultad adaptativa)", "type": "main", "index": 0 },
+        { "node": "¿Estudiante en riesgo? (< 50%)", "type": "main", "index": 0 }
+      ]]
+    },
+    "¿Estudiante en riesgo? (< 50%)": {
+      "main": [[{ "node": "Preparar alerta al docente", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}
