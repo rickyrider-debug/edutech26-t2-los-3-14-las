@@ -127,11 +127,11 @@ La URL del webhook se configura en `CONFIG.webhook` de `src/cellbound-quiz.js` (
 
 | Rol | Integrante | Usuario de GitHub |
 |---|---|---|
-| Producto | [nombre] | @[usuario] |
-| Construcción | [nombre] | @[usuario] |
-| Automatización | [nombre] | @[usuario] |
-| Datos e IA | [nombre] | @[usuario] |
-| Pitch | [nombre] | @[usuario] |
+| Producto (capitán) | Esteban Benavides | @polllitopo |
+| Pitch | Esteban Benavides | @polllitopo |
+| Datos e IA | Emilio Paredes | @Paredesc-ops |
+| Construcción | Ricardo Yela | @rickyrider-debug |
+| Automatización | Ricardo Yela | @rickyrider-debug |
 
 Una persona puede tener más de un rol, pero cada rol necesita un dueño.
 
