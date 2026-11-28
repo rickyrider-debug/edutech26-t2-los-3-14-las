@@ -27,7 +27,10 @@
           const key = 'exam:' + this.o.examIsland, d = CB.QUIZ.data();
           this.perfect = this.score === this.o.items.length;
           if (this.perfect && d[key] !== 1) { d[key] = 1; this.bonus = 3; CB.Save.data.atp += 3; this.atp += 3; CB.Save.save(true); CB.Audio.sfx('win'); } else CB.Audio.sfx(this.perfect ? 'unlock' : 'confirm');
-          this.phase = 'end'; this.t = 0; return;
+          this.phase = 'end'; this.t = 0;
+          // CELLBOUND Alerta (hackathon): envía el resultado del examen a n8n → dificultad adaptativa + alerta al docente
+          if (CB.N8N) { const isl = CB.islandOf && CB.islandOf(this.o.stageId); CB.N8N.report({ isla: this.o.examIsland, tema: (isl ? isl.name : 'Isla ' + this.o.examIsland) + (this.o.sub ? ' · ' + this.o.sub : ''), correctas: this.score, total: this.o.items.length, muertes: this.o.deaths || 0 }); }
+          return;
         }
       }
       if (this.gone) return; this.gone = true; CB.Audio.sfx('confirm'); CB.Engine.go(this.o.next);
@@ -155,6 +158,7 @@
       A.text(ctx, this.atp ? '+' + this.atp + ' ATP' + (this.bonus ? ' (incluye +3 por examen perfecto)' : '') : 'Las preguntas que falles volverán a salir: ¡así se aprende!', 600, 322, 16, '#2e5e8a', 'center', false);
       const st = CB.Accounts && CB.Accounts.stats();
       A.text(ctx, st ? 'Tu puntaje: ' + st.score + ' · Tu nota: ' + st.grade.txt : 'Repasa cualquier tema en la Enciclopedia.', 600, 360, st ? 18 : 14, st ? (st.grade.pass ? '#2e7d32' : '#c8322b') : '#5a4632', 'center', false);
+      if (CB.N8N && CB.N8N.status) A.text(ctx, CB.N8N.status, 600, 398, 14, '#2e5e8a', 'center', false);
       const cr = this.contRect(); A.button(ctx, cr.x, cr.y, cr.w, cr.h, 'Continuar ▶', this.t > 0.45, { size: 18 });
     }
   }
@@ -166,7 +170,7 @@
     const def = CB.stageById(id), isl = CB.islandOf(id);
     if (def.kind === 'boss' && isl && isl.id <= 4) {
       const items = Z.exam(id); if (!items.length) return null;
-      return new QuizScene({ items, next, examIsland: isl.id, sub: def.name + ' · ' + isl.name });
+      return new QuizScene({ items, next, examIsland: isl.id, stageId: id, sub: def.name });
     }
     const q = Z.pick(id); if (!q) return null;
     return new QuizScene({ items: [q], next, sub: (def.kind === 'flight' ? 'Ruta: ' : def.kind === 'save' ? '' : 'Enfermedad: ') + def.name.replace('Run and Save: ', 'Rescate: ') });
