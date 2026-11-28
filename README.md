@@ -156,6 +156,10 @@ El juego completo está en [`juego/`](juego/): es HTML5/Canvas puro, sin instala
 - **Pruebas:** `cd juego && node tests/run-tests.js` (necesita Chrome y `puppeteer-core`). Detalles técnicos en [`juego/README.md`](juego/README.md).
 - Para firmar tu propio APK, `juego/android/build-apk.sh` crea una clave nueva; la clave del equipo **no** está en el repo.
 
+### Probar el juego en línea (sin instalar nada)
+- **https://rickyrider-debug.github.io/edutech26-t2-los-3-14-las/** (es el mismo enlace del QR del pitch). Funciona en celular, iPad y laptop.
+- En línea el juego **no está conectado a n8n**, porque n8n corre en la laptop del equipo. Al terminar el examen muestra "Sin conexión con el aula: sigues en dificultad normal", y así se ve que el juego no se bloquea si n8n falla. El flujo completo (juego → n8n → correo) se corre en local, como se explica abajo.
+
 ### Jugar con el juego conectado a n8n
 1. Enciende n8n y verifica que el workflow "CELLBOUND - 01" esté **Published**.
 2. Abre `juego/index.html?est=EST-127` en el navegador. Si n8n no está en `localhost:5678`, agrega `&webhook=<URL del webhook>`. Si no pones `est`, el juego pide el código EST-### la primera vez.
